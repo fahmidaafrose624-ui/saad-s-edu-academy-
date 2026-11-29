@@ -1,1 +1,40 @@
 build-apk.yml
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip -q Saads_Edu_Academy_Flutter.zip
+
+      - name: Create Android project
+        working-directory: Saads_Edu_Academy_Flutter
+        run: flutter create --org com.saadsedu --project-name saads_edu_academy . --platforms=android
+
+      - name: Get dependencies
+        working-directory: Saads_Edu_Academy_Flutter
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: Saads_Edu_Academy_Flutter
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Saads-Edu-Academy-APK
+          path: Saads_Edu_Academy_Flutter/build/app/outputs/flutter-apk/app-release.apk
