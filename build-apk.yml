@@ -1,5 +1,4 @@
-build-apk.yml
-name: Build Android APK
+name: Build Saads Edu Academy
 
 on:
   workflow_dispatch:
@@ -9,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,23 +18,31 @@ jobs:
         with:
           channel: stable
 
-      - name: Extract project
-        run: unzip -q Saads_Edu_Academy_Flutter.zip
+      - name: Extract and build
+        run: |
+          mkdir -p extracted
+          unzip -q Saads_Edu_Academy_Flutter.zip -d extracted
 
-      - name: Create Android project
-        working-directory: Saads_Edu_Academy_Flutter
-        run: flutter create --org com.saadsedu --project-name saads_edu_academy . --platforms=android
+          PROJECT_DIR=$(dirname "$(find extracted -name pubspec.yaml -print -quit)")
 
-      - name: Get dependencies
-        working-directory: Saads_Edu_Academy_Flutter
-        run: flutter pub get
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Flutter project not found"
+            exit 1
+          fi
 
-      - name: Build APK
-        working-directory: Saads_Edu_Academy_Flutter
-        run: flutter build apk --release
+          cd "$PROJECT_DIR"
 
-      - name: Upload APK
+          flutter create --org com.saadsedu --project-name saads_edu_academy . --platforms=android
+          flutter pub get
+          flutter build apk --release
+          flutter build appbundle --release
+
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/output/"
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/output/"
+
+      - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Saads-Edu-Academy-APK
-          path: Saads_Edu_Academy_Flutter/build/app/outputs/flutter-apk/app-release.apk
+          name: Saads-Edu-Academy
+          path: output/*
