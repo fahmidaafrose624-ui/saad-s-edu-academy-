@@ -29,10 +29,12 @@ jobs:
             echo "Flutter project not found"
             exit 1
           fi
+          
 
           cd "$PROJECT_DIR"
-
+.         cp lib/main.dart /tmp/saads_main.dart
           flutter create --org com.saadsedu --project-name saads_edu_academy . --platforms=android
+          cp /tmp/saads_main.dart lib/main.dart
           flutter pub get
           flutter build apk --release
           flutter build appbundle --release
